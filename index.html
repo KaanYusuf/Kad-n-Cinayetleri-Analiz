@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kadın Cinayetleri Veri Analizi: Özet</title>
+<meta name="claude:search" content="Türkiye’de kadın cinayetleri veri setinin (3.107 kayıt, 2008-2025) analiz özeti. Yıllara, illere, fail, yöntem ve nedene göre dağılımlar, korunma talebi, makine öğrenmesi ve zaman serisi sonuçları ile kullanılan Python kütüphaneleri. Sade, okunaklı bir rapor sayfası.">
+<style>
+:root{--bg:#faf8f6;--card:#fff;--ink:#1f1a1a;--mute:#6b6262;--line:#e8e1dc;--acc:#a4262c;--soft:#e3b8b4;--ok:#2f6f5e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161212;--card:#201a1a;--ink:#f1e9e6;--mute:#a79a96;--line:#3a3030;--acc:#e0716f;--soft:#6a3a39;--ok:#6fc0a8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161212;--card:#201a1a;--ink:#f1e9e6;--mute:#a79a96;--line:#3a3030;--acc:#e0716f;--soft:#6a3a39;--ok:#6fc0a8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600}
+h1{font:700 clamp(26px,5vw,40px)/1.15 Georgia,"Times New Roman",serif;margin:8px 0 10px}
+.lead{color:var(--mute);max-width:680px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+nav a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:99px}
+nav a:hover{border-color:var(--acc);color:var(--acc)}
+section{padding:34px 0 6px}
+h2{font:700 24px/1.2 Georgia,serif;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{display:block;font:700 28px/1.1 Georgia,serif;color:var(--acc)}
+.kpi span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card h3{margin:0 0 10px;font-size:15px}
+.bar{display:grid;grid-template-columns:128px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:12px;background:var(--acc);border-radius:3px}
+.bar .t{background:var(--line);border-radius:3px}
+.bar em{font-style:normal;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:5px;height:170px;margin-top:8px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mute)}
+.col i{width:100%;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+.col.p i{background:var(--soft)}
+.col u{text-decoration:none;font-size:10px;margin-bottom:2px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.note{background:var(--card);border-left:4px solid var(--acc);padding:12px 16px;border-radius:0 10px 10px 0;font-size:14.5px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{font-size:13px;border:1px solid var(--line);background:var(--card);padding:4px 11px;border-radius:99px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+footer{margin-top:40px;padding:22px 0 34px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+@media(max-width:520px){.bar{grid-template-columns:100px 1fr 42px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">Veri analizi özeti</span>
+  <h1>Türkiye’de Kadın Cinayetleri: Veri Seti Analizi</h1>
+  <p class="lead">Haber taramasına dayanan 3.107 kayıtlık bir veri setinin Google Colab’da Python ve yapay zeka kütüphaneleriyle analizi. Bu sayfa yapılan her şeyin sade bir özetidir.</p>
+  <div class="kpis">
+    <div class="kpi"><b>3.107</b><span>temizlenmiş kayıt</span></div>
+    <div class="kpi"><b>2008–2025</b><span>kapsanan yıllar</span></div>
+    <div class="kpi"><b>81</b><span>il (798 kayıtta il belirsiz)</span></div>
+    <div class="kpi"><b>170</b><span>önceden korunma talebi olan vaka</span></div>
+  </div>
+  <nav>
+    <a href="#dagilim">Dağılımlar</a><a href="#iller">İller</a><a href="#zaman">Zaman</a><a href="#korunma">Korunma talebi</a>
+    <a href="#modeller">Yapay zeka modelleri</a><a href="#metin">Metin analizi</a><a href="#kutuphane">Kütüphaneler</a><a href="#uyari">Sınırlar</a>
+  </nav>
+</header>
+
+<section id="dagilim">
+  <h2>Kim, neden, nasıl?</h2>
+  <p class="sub">Yüzlerce farklı yazım, ana gruplara indirilerek temizlendi. Sayılar kayıt adedidir.</p>
+  <div class="grid">
+    <div class="card"><h3>Fail grubu</h3><div id="b-fail"></div></div>
+    <div class="card"><h3>Öldürülme yöntemi</h3><div id="b-yontem"></div></div>
+    <div class="card"><h3>Neden (haberde belirtilen)</h3><div id="b-neden"></div></div>
+  </div>
+  <div class="note">Fail olarak eş en büyük grup (yaklaşık yüzde 44). Eş, eski eş/sevgili ve sevgili/nişanlı birlikte kayıtların yaklaşık yüzde 65’ini oluşturuyor. En sık görülen neden “tartışma”, ardından “boşanma/ayrılma talebi” geliyor.</div>
+</section>
+
+<section id="iller">
+  <h2>İllere göre dağılım</h2>
+  <p class="sub">İli bilinen kayıtlarda ilk 12 il. Büyük şehirler nüfus nedeniyle doğal olarak üstte; adil kıyas için nüfusa oran gerekir.</p>
+  <div class="card"><div id="b-il"></div></div>
+</section>
+
+<section id="zaman">
+  <h2>Yıllara göre kayıt</h2>
+  <p class="sub">2008’de 23, 2024’te 276 kayıt. Soluk sütun eksik yıl olan 2025’tir (Kasım sonunda bitiyor).</p>
+  <div class="card"><div class="cols" id="yil"></div></div>
+  <div class="note">Artışın bir kısmı gerçek artıştan, bir kısmı haber takibinin ve kayıt kapsamının genişlemesinden kaynaklanıyor olabilir. “Vakalar 12 kat arttı” denemez. Mevsim farkı da küçük: sonbahar yüzde 27, yaz yüzde 26, ilkbahar ve kış yüzde 24.</div>
+  <div class="card scroll"><h3>Aylık tahmin denemesi (2024–2025 test dönemi, hata ne kadar düşükse o kadar iyi)</h3>
+  <table><tr><th>Yöntem</th><th>Ortalama hata (MAE)</th><th>Yorum</th></tr>
+  <tr><td>Naif (son 12 ay ortalaması)</td><td>5,13</td><td>Kıyas çizgisi</td></tr>
+  <tr><td>Prophet</td><td>5,53</td><td>Naif yöntemden kötü</td></tr>
+  <tr><td>SARIMAX</td><td>5,21</td><td>Naife eşdeğer</td></tr>
+  <tr><td>LSTM (derin öğrenme)</td><td>4,95</td><td>Fark çok küçük, tesadüf olabilir</td></tr></table></div>
+  <div class="note">Dört yöntem de aynı seviyede: aylık sayılar büyük ölçüde gürültü ve ek model karmaşıklığı fayda sağlamıyor. Tek olağandışı ay Eylül 2015 (31 vaka).</div>
+</section>
+
+<section id="korunma">
+  <h2>Korunma talebi</h2>
+  <p class="sub">Önceden korunma talebi veya şikâyeti olan 170 vakanın 54’ünde uzaklaştırma kararı verilmiş. “Yok”, haberde bilginin geçmediği durumları da içerebilir.</p>
+  <div class="grid">
+    <div class="card"><h3>Fail dağılımı (%): talep var</h3><div id="k-var"></div></div>
+    <div class="card"><h3>Fail dağılımı (%): talep yok</h3><div id="k-yok"></div></div>
+  </div>
+  <div class="note">Talep olan vakalarda fail daha çok eş (yüzde 61) ve eski eş/sevgili (yüzde 19). Fark failin kimliği için anlamlı (ki-kare p &lt; 0,001); yöntem için anlamlı değil (p ≈ 0,14).</div>
+</section>
+
+<section id="modeller">
+  <h2>Makine ve derin öğrenme</h2>
+  <p class="sub">Hedef: vaka ateşli silahla mı işlendi? Beş model 5 parçalı çapraz doğrulamayla yarıştırıldı (ROC-AUC: 0,5 yazı-tura, 1,0 kusursuz).</p>
+  <div class="grid">
+    <div class="card"><h3>ROC-AUC (çapraz doğrulama)</h3><div id="auc"></div></div>
+    <div class="card"><h3>Ne öğrendik?</h3><ul>
+      <li>Hepsi 0,60–0,62: eldeki değişkenler yöntemi <b>zayıf</b> açıklıyor.</li>
+      <li>En basit model (Lojistik Regresyon) en gelişmişlerle başa baş.</li>
+      <li>Keras sinir ağı test verisinde 0,63, XGBoost 0,61: anlamlı fark yok.</li>
+      <li>SHAP’a göre öne çıkanlar: yıl, nedenin “tartışma” veya “boşanma/ayrılma” olması, eski eş/sevgili faili.</li></ul></div>
+  </div>
+  <div class="note"><b>Kümeleme</b> (K-Means, PCA, t-SNE) kayıtları 5 profile ayırdı ama ayrışma zayıf (silhouette ≈ 0,2). <b>Isolation Forest</b> ile nadir vaka profilleri işaretlendi; bu bir hata değil, “sıra dışı kombinasyon” demektir.</div>
+</section>
+
+<section id="metin">
+  <h2>Metin madenciliği</h2>
+  <p class="sub">3.000’den fazla haber linkinin içindeki başlıklardan kelime sıklığı ve konu modelleme (TF-IDF, NMF) yapıldı; haberleri indirmeye gerek kalmadı.</p>
+  <div class="card"><ul>
+    <li>Çıkan konular kabaca: eş/koca ve boşanma, intihar, anne ve üvey anne, boğma/bıçaklama.</li>
+    <li>İsteğe bağlı: sentence-transformers ile başlıkların anlamsal kümelenmesi ve “benzer haber” araması.</li></ul></div>
+</section>
+
+<section id="kutuphane">
+  <h2>Kullanılan kütüphaneler</h2>
+  <div class="chips"><span>pandas</span><span>matplotlib</span><span>seaborn</span><span>geopandas</span><span>folium</span><span>scikit-learn</span><span>XGBoost</span><span>LightGBM</span><span>SHAP</span><span>TensorFlow / Keras</span><span>Prophet</span><span>statsmodels</span><span>SciPy</span><span>NLTK</span><span>sentence-transformers</span></div>
+  <p class="sub" style="margin-top:14px">Çalışma defteri 10 bölümden oluşur: kurulum, temizleme, EDA, Türkiye haritası, zaman serisi, makine öğrenmesi, derin öğrenme, kümeleme ve anomali, korunma talebi, metin analizi ve raporlama.</p>
+</section>
+
+<section id="uyari">
+  <h2>Sonuçları okurken</h2>
+  <div class="card"><ul>
+    <li>Veri resmî istatistik değil, <b>haber taramasına dayalı</b> bir derlemedir; kayıt kapsamı yıllara göre değişmiş olabilir.</li>
+    <li>798 kayıtta il, birçok kayıtta yaş bilgisi belirtilmemiştir. Haritalar ve oranlar bu eksikliği yansıtır.</li>
+    <li>Modeller <b>ilişkiyi</b> gösterir, nedensellik kanıtlamaz; vakaları öngörmek veya kişileri etiketlemek için kullanılmamalıdır.</li>
+    <li>Zayıf model sonuçları bir hata değil bulgudur: eldeki sütunlar bu soruları fazla açıklamıyor.</li></ul></div>
+</section>
+
+<footer>
+  Bu çalışma eğitim ve farkındalık amaçlıdır. Şiddet görüyorsan veya risk altındaysan: acil durumda <b>112</b>, destek için <b>ALO 183 Sosyal Destek Hattı</b> veya <b>KADES</b> uygulaması.
+</footer>
+</div>
+
+<script>
+var D={
+fail:[["Eş",1359],["Aile/Akraba",648],["Eski Eş/Sevgili",352],["Tanıdık",328],["Sevgili/Nişanlı",310],["Tanımadığı Kişi",100]],
+yontem:[["Ateşli Silah",1683],["Kesici Alet",955],["Boğarak",208],["Darp/Vurucu Alet",161],["Diğer",71],["İşkence",28]],
+neden:[["Tartışma",1456],["Boşanma/Ayrılma",493],["Reddedilme",215],["Kıskançlık",215],["Başkasını Korurken",85],["Para/Miras",70],["Namus",63],["Husumet",43]],
+il:[["İstanbul",356],["İzmir",163],["Ankara",131],["Adana",114],["Bursa",99],["Antalya",96],["Konya",79],["Mersin",71],["Gaziantep",68],["Kocaeli",65],["Manisa",55],["Diyarbakır",48]],
+yil:[[2008,23],[2009,85],[2010,80],[2011,65],[2012,100],[2013,113],[2014,197],[2015,201],[2016,157],[2017,193],[2018,222],[2019,235],[2020,220],[2021,225],[2022,254],[2023,263],[2024,276],[2025,197]],
+kvar:[["Eş",60.6],["Eski Eş/Sevgili",18.8],["Aile/Akraba",9.4],["Tanıdık",5.9],["Sevgili/Nişanlı",2.9],["Tanımadığı Kişi",1.8]],
+kyok:[["Eş",42.8],["Aile/Akraba",21.6],["Tanıdık",10.8],["Eski Eş/Sevgili",10.7],["Sevgili/Nişanlı",10.4],["Tanımadığı Kişi",3.3]],
+auc:[["Lojistik Regresyon",0.622],["XGBoost",0.621],["Random Forest",0.614],["LightGBM",0.610],["Sinir Ağı (MLP)",0.601]]
+};
+function fmt(v,dec){return dec?v.toFixed(dec).replace(".",","):v.toLocaleString("tr-TR")}
+function bars(id,rows,max,dec){
+  var el=document.getElementById(id),h="";
+  rows.forEach(function(r){
+    h+='<div class="bar"><span>'+r[0]+'</span><div class="t"><i style="width:'+(r[1]/max*100).toFixed(1)+'%"></i></div><em>'+fmt(r[1],dec)+'</em></div>';
+  });
+  el.innerHTML=h;
+}
+bars("b-fail",D.fail,1400);bars("b-yontem",D.yontem,1700);bars("b-neden",D.neden,1500);bars("b-il",D.il,360);
+bars("k-var",D.kvar,65,1);bars("k-yok",D.kyok,65,1);bars("auc",D.auc,1,3);
+(function(){
+  var mx=300,h="";
+  D.yil.forEach(function(r){
+    h+='<div class="col'+(r[0]==2025?' p':'')+'"><u>'+r[1]+'</u><i style="height:'+(r[1]/mx*100).toFixed(1)+'%"></i>'+String(r[0]).slice(2)+'</div>';
+  });
+  document.getElementById("yil").innerHTML=h;
+})();
+</script>
+</body>
+</html>
